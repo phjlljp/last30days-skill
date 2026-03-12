@@ -9,9 +9,10 @@ from . import http
 
 
 def _log_error(msg: str):
-    """Log error to stderr."""
-    sys.stderr.write(f"[X ERROR] {msg}\n")
-    sys.stderr.flush()
+    """Log error to stderr (only in TTY mode to avoid cluttering Claude Code output)."""
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[X ERROR] {msg}\n")
+        sys.stderr.flush()
 
 # xAI uses responses endpoint with Agent Tools API
 XAI_RESPONSES_URL = "https://api.x.ai/v1/responses"

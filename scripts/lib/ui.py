@@ -1,5 +1,6 @@
 """Terminal UI utilities for last30days skill."""
 
+import re
 import sys
 import time
 import threading
@@ -111,6 +112,31 @@ WEB_ONLY_MESSAGES = [
     "Crawling news sites...",
     "Discovering tutorials...",
 ]
+
+def format_error(error_str: str) -> str:
+    """Humanize error strings by stripping URLs and translating HTTP codes."""
+    if not error_str:
+        return error_str
+    s = error_str
+    # Strip "HTTPError: " prefix
+    if "HTTPError:" in s:
+        s = s.split("HTTPError:")[-1].strip()
+    # Humanize common HTTP status codes
+    if "402" in s and ("Payment Required" in s or "quota" in s.lower()):
+        return "API quota exceeded"
+    if "429" in s and "Too Many Requests" in s:
+        return "rate limited"
+    if "401" in s and "Unauthorized" in s:
+        return "authentication failed"
+    if "403" in s and "Forbidden" in s:
+        return "access denied"
+    # Strip URLs (anything starting with http) and leftover parenthesized fragments
+    s = re.sub(r'\s*(?:for url:\s*)?https?://\S+', '', s).strip()
+    s = re.sub(r'\s*\([^)]*$', '', s).strip()  # remove trailing unclosed parens like "(base:"
+    # Clean up trailing/leading punctuation
+    s = s.strip(' :-—')
+    return s if s else error_str
+
 
 def _build_nux_message(diag: dict = None) -> str:
     """Build conversational NUX message with dynamic source status."""
@@ -321,7 +347,7 @@ class ProgressDisplay:
 
     def start_processing(self):
         msg = random.choice(PROCESSING_MESSAGES)
-        self.spinner = Spinner(f"{Colors.PURPLE}Processing{Colors.RESET} {msg}", Colors.PURPLE)
+        self.spinner = Spinner(f"{Colors.PURPLE}Processing:{Colors.RESET} {msg}", Colors.PURPLE)
         self.spinner.start()
 
     def end_processing(self):
@@ -370,7 +396,16 @@ class ProgressDisplay:
         sys.stderr.flush()
 
     def show_error(self, message: str):
-        sys.stderr.write(f"{Colors.RED}✗ Error:{Colors.RESET} {message}\n")
+        # Stop any active spinner before printing the error
+        if self.spinner:
+            self.spinner.running = False
+            if self.spinner.thread:
+                self.spinner.thread.join(timeout=0.5)
+            if IS_TTY:
+                sys.stderr.write("\r" + " " * 80 + "\r")
+            self.spinner = None
+        cleaned = format_error(message)
+        sys.stderr.write(f"{Colors.RED}✗{Colors.RESET} {cleaned}\n")
         sys.stderr.flush()
 
     def start_web_only(self):

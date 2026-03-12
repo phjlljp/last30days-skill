@@ -97,9 +97,10 @@ def _compute_relevance(query: str, title: str) -> float:
 
 
 def _log(msg: str):
-    """Log to stderr."""
-    sys.stderr.write(f"[YouTube] {msg}\n")
-    sys.stderr.flush()
+    """Log to stderr (only in TTY mode to avoid cluttering Claude Code output)."""
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[YouTube] {msg}\n")
+        sys.stderr.flush()
 
 
 def is_ytdlp_installed() -> bool:

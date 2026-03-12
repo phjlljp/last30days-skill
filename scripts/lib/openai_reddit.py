@@ -13,15 +13,17 @@ MODEL_FALLBACK_ORDER = ["gpt-4.1", "gpt-4o"]
 
 
 def _log_error(msg: str):
-    """Log error to stderr."""
-    sys.stderr.write(f"[REDDIT ERROR] {msg}\n")
-    sys.stderr.flush()
+    """Log error to stderr (only in TTY mode to avoid cluttering Claude Code output)."""
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[REDDIT ERROR] {msg}\n")
+        sys.stderr.flush()
 
 
 def _log_info(msg: str):
-    """Log info to stderr."""
-    sys.stderr.write(f"[REDDIT] {msg}\n")
-    sys.stderr.flush()
+    """Log info to stderr (only in TTY mode to avoid cluttering Claude Code output)."""
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[REDDIT] {msg}\n")
+        sys.stderr.flush()
 
 
 def _is_model_access_error(error: http.HTTPError) -> bool:

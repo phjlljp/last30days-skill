@@ -18,4 +18,4 @@ bash scripts/sync.sh                                        # Deploy to ~/.claud
 ## Rules
 - `lib/__init__.py` must be bare package marker (comment only, NO eager imports)
 - After edits: run `bash scripts/sync.sh` to deploy
-- Git remotes: origin=private, upstream=public
+- Git remotes: origin=phjlljp (fork), upstream=mvanhorn (public)

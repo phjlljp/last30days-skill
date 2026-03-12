@@ -63,8 +63,9 @@ def search_web(
         "max_tokens": max_tokens,
     }
 
-    sys.stderr.write(f"[Web] Searching Sonar Pro via OpenRouter for: {topic}\n")
-    sys.stderr.flush()
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Web] Searching Sonar Pro via OpenRouter for: {topic}\n")
+        sys.stderr.flush()
 
     response = http.post(
         ENDPOINT,
@@ -104,8 +105,9 @@ def _normalize_results(response: Dict[str, Any]) -> List[Dict[str, Any]]:
         if isinstance(citations, list) and citations:
             items = _parse_citations(citations, content)
 
-    sys.stderr.write(f"[Web] Sonar Pro: {len(items)} results\n")
-    sys.stderr.flush()
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Web] Sonar Pro: {len(items)} results\n")
+        sys.stderr.flush()
 
     return items
 

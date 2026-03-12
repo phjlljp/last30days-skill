@@ -2,10 +2,14 @@
 set -euo pipefail
 
 # Check if last30days has any configuration source available.
-# Priority: .claude/last30days.env > ~/.config/last30days/.env > env vars
+# Mirrors runtime resolution in scripts/lib/env.py:
+#   1. Environment variables
+#   2. .claude/last30days.env (walk up from cwd)
+#   3. ~/.config/last30days/.env (global config)
+#   4. Codex auth (~/.codex/auth.json)
 
-PROJECT_ENV=".claude/last30days.env"
 GLOBAL_ENV="$HOME/.config/last30days/.env"
+CODEX_AUTH="${CODEX_AUTH_FILE:-$HOME/.codex/auth.json}"
 
 # Helper: warn if file permissions are too open
 check_perms() {
@@ -19,11 +23,18 @@ check_perms() {
   fi
 }
 
-# Check per-project config
-if [[ -f "$PROJECT_ENV" ]]; then
-  check_perms "$PROJECT_ENV"
-  exit 0
-fi
+# Walk up from cwd looking for .claude/last30days.env (matches env.py _find_project_env)
+dir="$(pwd)"
+while true; do
+  candidate="$dir/.claude/last30days.env"
+  if [[ -f "$candidate" ]]; then
+    check_perms "$candidate"
+    exit 0
+  fi
+  parent="$(dirname "$dir")"
+  [[ "$parent" == "$dir" || "$parent" == "$HOME" ]] && break
+  dir="$parent"
+done
 
 # Check global config
 if [[ -f "$GLOBAL_ENV" ]]; then
@@ -31,13 +42,13 @@ if [[ -f "$GLOBAL_ENV" ]]; then
   exit 0
 fi
 
-# Check if OPENAI_API_KEY is set in environment (minimum requirement)
-if [[ -n "${OPENAI_API_KEY:-}" ]]; then
-  exit 0
-fi
+# Check env vars (any one is sufficient)
+if [[ -n "${OPENAI_API_KEY:-}" ]]; then exit 0; fi
+if [[ -n "${SCRAPECREATORS_API_KEY:-}" ]]; then exit 0; fi
+if [[ -n "${XAI_API_KEY:-}" ]]; then exit 0; fi
 
-# Check if SCRAPECREATORS_API_KEY is set (also sufficient)
-if [[ -n "${SCRAPECREATORS_API_KEY:-}" ]]; then
+# Check Codex auth
+if [[ -f "$CODEX_AUTH" ]]; then
   exit 0
 fi
 

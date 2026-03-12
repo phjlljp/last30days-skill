@@ -44,9 +44,10 @@ def _subprocess_env() -> Dict[str, str]:
 
 
 def _log(msg: str):
-    """Log to stderr."""
-    sys.stderr.write(f"[Bird] {msg}\n")
-    sys.stderr.flush()
+    """Log to stderr (only in TTY mode to avoid cluttering Claude Code output)."""
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Bird] {msg}\n")
+        sys.stderr.flush()
 
 
 def _extract_core_subject(topic: str) -> str:

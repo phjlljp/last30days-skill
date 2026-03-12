@@ -26,8 +26,9 @@ class TestRenderCompact(unittest.TestCase):
 
         self.assertIn("test topic", result)
         self.assertIn("2026-01-01", result)
-        self.assertIn("both", result)
-        self.assertIn("gpt-5.2", result)
+        # Mode and model are intentionally excluded from compact output (UX cleanup)
+        self.assertNotIn("**Mode:**", result)
+        self.assertNotIn("**OpenAI Model:**", result)
 
     def test_renders_reddit_items(self):
         report = schema.Report(

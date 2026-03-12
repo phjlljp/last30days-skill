@@ -68,8 +68,9 @@ def search_web(
 
     url = f"{ENDPOINT}?{urlencode(params)}"
 
-    sys.stderr.write(f"[Web] Searching Brave for: {topic}\n")
-    sys.stderr.flush()
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Web] Searching Brave for: {topic}\n")
+        sys.stderr.flush()
 
     response = http.request(
         "GET",
@@ -163,8 +164,9 @@ def _normalize_results(
             "why_relevant": "",
         })
 
-    sys.stderr.write(f"[Web] Brave: {len(items)} results\n")
-    sys.stderr.flush()
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Web] Brave: {len(items)} results\n")
+        sys.stderr.flush()
 
     return items
 

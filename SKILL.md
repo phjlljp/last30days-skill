@@ -197,27 +197,10 @@ Then do WebSearch for: `{TOPIC_A} vs {TOPIC_B} comparison 2026` and `{TOPIC_A} v
 
 **IMPORTANT: The script handles API key/Codex auth detection automatically.** Run it and check the output to determine mode.
 
+**Run this entire block as a SINGLE Bash command — do NOT split it into separate calls.**
+
 ```bash
-# Find skill root — works in repo checkout, Claude Code, or Codex install
-for dir in \
-  "." \
-  "${CLAUDE_PLUGIN_ROOT:-}" \
-  "${GEMINI_EXTENSION_DIR:-}" \
-  "$HOME/.claude/plugins/marketplaces/last30days-skill" \
-  "$HOME/.gemini/extensions/last30days-skill" \
-  "$HOME/.gemini/extensions/last30days" \
-  "$HOME/.claude/skills/last30days" \
-  "$HOME/.agents/skills/last30days" \
-  "$HOME/.codex/skills/last30days"; do
-  [ -n "$dir" ] && [ -f "$dir/scripts/last30days.py" ] && SKILL_ROOT="$dir" && break
-done
-
-if [ -z "${SKILL_ROOT:-}" ]; then
-  echo "ERROR: Could not find scripts/last30days.py" >&2
-  exit 1
-fi
-
-python3 "${SKILL_ROOT}/scripts/last30days.py" $ARGUMENTS --emit=compact --no-native-web --save-dir=~/Documents/Last30Days  # Add --x-handle=HANDLE if RESOLVED_HANDLE is set
+SKILL_ROOT=""; for dir in "." "${CLAUDE_PLUGIN_ROOT:-}" "${GEMINI_EXTENSION_DIR:-}" "$HOME/.claude/plugins/marketplaces/last30days-skill" "$HOME/.gemini/extensions/last30days-skill" "$HOME/.gemini/extensions/last30days" "$HOME/.claude/skills/last30days" "$HOME/.agents/skills/last30days" "$HOME/.codex/skills/last30days"; do [ -n "$dir" ] && [ -f "$dir/scripts/last30days.py" ] && SKILL_ROOT="$dir" && break; done; if [ -z "$SKILL_ROOT" ]; then echo "Could not find last30days skill installation" >&2; exit 1; fi; python3 "${SKILL_ROOT}/scripts/last30days.py" $ARGUMENTS --emit=compact --no-native-web --save-dir=~/Documents/Last30Days  # Add --x-handle=HANDLE if RESOLVED_HANDLE is set
 ```
 
 Use a **timeout of 300000** (5 minutes) on the Bash call. The script typically takes 1-3 minutes.

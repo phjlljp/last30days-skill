@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from . import schema
+from .ui import format_error
 
 OUTPUT_DIR = Path.home() / ".local" / "share" / "last30days" / "out"
 
@@ -129,11 +130,6 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
         lines.append("")
 
     lines.append(f"**Date Range:** {report.range_from} to {report.range_to}")
-    lines.append(f"**Mode:** {report.mode}")
-    if report.openai_model_used:
-        lines.append(f"**OpenAI Model:** {report.openai_model_used}")
-    if report.xai_model_used:
-        lines.append(f"**xAI Model:** {report.xai_model_used}")
     if report.resolved_x_handle:
         lines.append(f"**Resolved X Handle:** @{report.resolved_x_handle}")
     lines.append("")
@@ -150,7 +146,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.reddit_error:
         lines.append("### Reddit Threads")
         lines.append("")
-        lines.append(f"**ERROR:** {report.reddit_error}")
+        lines.append(f"**ERROR:** {format_error(report.reddit_error)}")
         lines.append("")
     elif report.mode in ("both", "reddit-only") and not report.reddit:
         lines.append("### Reddit Threads")
@@ -200,7 +196,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.x_error:
         lines.append("### X Posts")
         lines.append("")
-        lines.append(f"**ERROR:** {report.x_error}")
+        lines.append(f"**ERROR:** {format_error(report.x_error)}")
         lines.append("")
     elif report.mode in ("both", "x-only", "all", "x-web") and not report.x:
         lines.append("### X Posts")
@@ -235,7 +231,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.youtube_error:
         lines.append("### YouTube Videos")
         lines.append("")
-        lines.append(f"**ERROR:** {report.youtube_error}")
+        lines.append(f"**ERROR:** {format_error(report.youtube_error)}")
         lines.append("")
     elif report.youtube:
         lines.append("### YouTube Videos")
@@ -269,7 +265,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.tiktok_error:
         lines.append("### TikTok Videos")
         lines.append("")
-        lines.append(f"**ERROR:** {report.tiktok_error}")
+        lines.append(f"**ERROR:** {format_error(report.tiktok_error)}")
         lines.append("")
     elif report.tiktok:
         lines.append("### TikTok Videos")
@@ -305,7 +301,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.instagram_error:
         lines.append("### Instagram Reels")
         lines.append("")
-        lines.append(f"**ERROR:** {report.instagram_error}")
+        lines.append(f"**ERROR:** {format_error(report.instagram_error)}")
         lines.append("")
     elif report.instagram:
         lines.append("### Instagram Reels")
@@ -341,7 +337,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.hackernews_error:
         lines.append("### Hacker News Stories")
         lines.append("")
-        lines.append(f"**ERROR:** {report.hackernews_error}")
+        lines.append(f"**ERROR:** {format_error(report.hackernews_error)}")
         lines.append("")
     elif report.hackernews:
         lines.append("### Hacker News Stories")
@@ -377,7 +373,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.bluesky_error:
         lines.append("### Bluesky Posts")
         lines.append("")
-        lines.append(f"**ERROR:** {report.bluesky_error}")
+        lines.append(f"**ERROR:** {format_error(report.bluesky_error)}")
         lines.append("")
     elif report.bluesky:
         lines.append("### Bluesky Posts")
@@ -413,7 +409,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.truthsocial_error:
         lines.append("### Truth Social Posts")
         lines.append("")
-        lines.append(f"**ERROR:** {report.truthsocial_error}")
+        lines.append(f"**ERROR:** {format_error(report.truthsocial_error)}")
         lines.append("")
     elif report.truthsocial:
         lines.append("### Truth Social Posts")
@@ -449,7 +445,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.polymarket_error:
         lines.append("### Prediction Markets (Polymarket)")
         lines.append("")
-        lines.append(f"**ERROR:** {report.polymarket_error}")
+        lines.append(f"**ERROR:** {format_error(report.polymarket_error)}")
         lines.append("")
     elif report.polymarket:
         lines.append("### Prediction Markets (Polymarket)")
@@ -502,7 +498,7 @@ def render_compact(report: schema.Report, limit: int = 15, missing_keys: str = "
     if report.web_error:
         lines.append("### Web Results")
         lines.append("")
-        lines.append(f"**ERROR:** {report.web_error}")
+        lines.append(f"**ERROR:** {format_error(report.web_error)}")
         lines.append("")
     elif report.web:
         lines.append("### Web Results")
@@ -541,7 +537,7 @@ def render_source_status(report: schema.Report, source_info: dict = None) -> str
 
     # Reddit
     if report.reddit_error:
-        lines.append(f"  ❌ Reddit: error — {report.reddit_error}")
+        lines.append(f"  ❌ Reddit: {format_error(report.reddit_error)}")
     elif report.reddit:
         lines.append(f"  ✅ Reddit: {len(report.reddit)} threads")
     elif report.mode in ("both", "reddit-only", "all", "reddit-web"):
@@ -552,7 +548,7 @@ def render_source_status(report: schema.Report, source_info: dict = None) -> str
 
     # X
     if report.x_error:
-        lines.append(f"  ❌ X: error — {report.x_error}")
+        lines.append(f"  ❌ X: {format_error(report.x_error)}")
     elif report.x:
         x_line = f"  ✅ X: {len(report.x)} posts"
         if report.resolved_x_handle:
@@ -566,7 +562,7 @@ def render_source_status(report: schema.Report, source_info: dict = None) -> str
 
     # YouTube
     if report.youtube_error:
-        lines.append(f"  ❌ YouTube: error — {report.youtube_error}")
+        lines.append(f"  ❌ YouTube: {format_error(report.youtube_error)}")
     elif report.youtube:
         with_transcripts = sum(1 for v in report.youtube if getattr(v, 'transcript_snippet', None))
         lines.append(f"  ✅ YouTube: {len(report.youtube)} videos ({with_transcripts} with transcripts)")
@@ -574,7 +570,7 @@ def render_source_status(report: schema.Report, source_info: dict = None) -> str
 
     # TikTok
     if report.tiktok_error:
-        lines.append(f"  ❌ TikTok: error — {report.tiktok_error}")
+        lines.append(f"  ❌ TikTok: {format_error(report.tiktok_error)}")
     elif report.tiktok:
         with_captions = sum(1 for v in report.tiktok if getattr(v, 'caption_snippet', None))
         lines.append(f"  ✅ TikTok: {len(report.tiktok)} videos ({with_captions} with captions)")
@@ -582,7 +578,7 @@ def render_source_status(report: schema.Report, source_info: dict = None) -> str
 
     # Instagram
     if report.instagram_error:
-        lines.append(f"  ❌ Instagram: error — {report.instagram_error}")
+        lines.append(f"  ❌ Instagram: {format_error(report.instagram_error)}")
     elif report.instagram:
         with_captions = sum(1 for v in report.instagram if getattr(v, 'caption_snippet', None))
         lines.append(f"  ✅ Instagram: {len(report.instagram)} reels ({with_captions} with captions)")
@@ -600,39 +596,39 @@ def render_source_status(report: schema.Report, source_info: dict = None) -> str
     else:
         reason = source_info.get("xiaohongshu_skip_reason")
         if reason:
-            lines.append(f"  ⚡ Xiaohongshu: {reason}")
+            lines.append(f"  ⚡ Xiaohongshu: {format_error(reason)}")
 
     # Hacker News
     if report.hackernews_error:
-        lines.append(f"  ❌ HN: error - {report.hackernews_error}")
+        lines.append(f"  ❌ HN: {format_error(report.hackernews_error)}")
     elif report.hackernews:
         lines.append(f"  ✅ HN: {len(report.hackernews)} stories")
     # Hide when zero results
 
     # Bluesky
     if report.bluesky_error:
-        lines.append(f"  ❌ Bluesky: error - {report.bluesky_error}")
+        lines.append(f"  ❌ Bluesky: {format_error(report.bluesky_error)}")
     elif report.bluesky:
         lines.append(f"  ✅ Bluesky: {len(report.bluesky)} posts")
     # Hide when zero results
 
     # Truth Social
     if report.truthsocial_error:
-        lines.append(f"  ❌ Truth Social: error - {report.truthsocial_error}")
+        lines.append(f"  ❌ Truth Social: {format_error(report.truthsocial_error)}")
     elif report.truthsocial:
         lines.append(f"  ✅ Truth Social: {len(report.truthsocial)} posts")
     # Hide when zero results
 
     # Polymarket
     if report.polymarket_error:
-        lines.append(f"  ❌ Polymarket: error - {report.polymarket_error}")
+        lines.append(f"  ❌ Polymarket: {format_error(report.polymarket_error)}")
     elif report.polymarket:
         lines.append(f"  ✅ Polymarket: {len(report.polymarket)} markets")
     # Hide when zero results
 
     # Web
     if report.web_error:
-        lines.append(f"  ❌ Web: error — {report.web_error}")
+        lines.append(f"  ❌ Web: {format_error(report.web_error)}")
     elif report.web:
         lines.append(f"  ✅ Web: {len(report.web)} pages")
     else:

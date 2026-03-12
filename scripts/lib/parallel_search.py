@@ -57,8 +57,9 @@ def search_web(
         "max_chars_per_result": 500,
     }
 
-    sys.stderr.write(f"[Web] Searching Parallel AI for: {topic}\n")
-    sys.stderr.flush()
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Web] Searching Parallel AI for: {topic}\n")
+        sys.stderr.flush()
 
     response = http.post(
         ENDPOINT,
@@ -133,7 +134,8 @@ def _normalize_results(response: Dict[str, Any]) -> List[Dict[str, Any]]:
             "why_relevant": str(result.get("summary", "")).strip()[:200],
         })
 
-    sys.stderr.write(f"[Web] Parallel AI: {len(items)} results\n")
-    sys.stderr.flush()
+    if sys.stderr.isatty():
+        sys.stderr.write(f"[Web] Parallel AI: {len(items)} results\n")
+        sys.stderr.flush()
 
     return items

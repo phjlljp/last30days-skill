@@ -981,7 +981,7 @@ def run_research(
                 youtube_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"YouTube error: {e}")
-            if progress:
+            if progress and not youtube_error:
                 progress.end_youtube(len(youtube_items))
         if run_tiktok:
             if progress:
@@ -994,7 +994,7 @@ def run_research(
                 tiktok_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"TikTok error: {e}")
-            if progress:
+            if progress and not tiktok_error:
                 progress.end_tiktok(len(tiktok_items))
         if run_instagram:
             if progress:
@@ -1008,7 +1008,7 @@ def run_research(
                 instagram_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"Instagram error: {e}")
-            if progress:
+            if progress and not instagram_error:
                 progress.end_instagram(len(instagram_items))
         return reddit_items, x_items, youtube_items, tiktok_items, instagram_items, hackernews_items, bluesky_items, truthsocial_items, polymarket_items, web_items, web_needed, raw_openai, raw_xai, raw_reddit_enriched, reddit_error, x_error, youtube_error, tiktok_error, instagram_error, hackernews_error, bluesky_error, truthsocial_error, polymarket_error, web_error
 
@@ -1136,7 +1136,7 @@ def run_research(
                 reddit_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"Reddit error: {e}")
-            if progress:
+            if progress and not reddit_error:
                 progress.end_reddit(len(reddit_items))
 
         if x_future:
@@ -1152,7 +1152,7 @@ def run_research(
                 x_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"X error: {e}")
-            if progress:
+            if progress and not x_error:
                 progress.end_x(len(x_items))
 
         if youtube_future:
@@ -1169,7 +1169,7 @@ def run_research(
                 youtube_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"YouTube error: {e}")
-            if progress:
+            if progress and not youtube_error:
                 progress.end_youtube(len(youtube_items))
 
         if tiktok_future:
@@ -1186,7 +1186,7 @@ def run_research(
                 tiktok_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"TikTok error: {e}")
-            if progress:
+            if progress and not tiktok_error:
                 progress.end_tiktok(len(tiktok_items))
 
         if instagram_future:
@@ -1203,7 +1203,7 @@ def run_research(
                 instagram_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"Instagram error: {e}")
-            if progress:
+            if progress and not instagram_error:
                 progress.end_instagram(len(instagram_items))
 
         if xiaohongshu_future:
@@ -1235,7 +1235,7 @@ def run_research(
                 hackernews_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"HN error: {e}")
-            if progress:
+            if progress and not hackernews_error:
                 progress.end_hackernews(len(hackernews_items))
 
         if bluesky_future:
@@ -1282,7 +1282,7 @@ def run_research(
                 polymarket_error = f"{type(e).__name__}: {e}"
                 if progress:
                     progress.show_error(f"Polymarket error: {e}")
-            if progress:
+            if progress and not polymarket_error:
                 progress.end_polymarket(len(polymarket_items))
 
         if web_future:
@@ -1916,7 +1916,7 @@ def main():
         content = render.render_compact(report, missing_keys=missing_keys)
         content += "\n" + render.render_source_status(report, source_info)
         save_path.write_text(content, encoding="utf-8")
-        print(f"📎 {save_path}", file=sys.stderr)
+        print(f"💾 Full research report saved to {save_path}", file=sys.stderr)
 
     # Persist findings to SQLite if requested
     if args.store:
